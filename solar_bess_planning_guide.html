@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar & BESS Planning Application Guide — England & Scotland</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2230;
+    --border: #2d3748;
+    --eng: #e8a325;
+    --eng-dim: #7a5412;
+    --scot: #3b82f6;
+    --scot-dim: #1e3a6e;
+    --accent: #38d9a9;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --tag-bg: #21262d;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2332 60%, #0f1923 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(232,163,37,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 44px);
+    line-height: 1.15;
+    color: #fff;
+    max-width: 680px;
+    margin-bottom: 14px;
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--eng);
+  }
+  .header-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .header-meta {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .meta-pill {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .meta-pill span { color: var(--text); font-weight: 500; }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; gap: 0;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 16px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  main { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── OVERVIEW ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .info-card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .threshold-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .threshold-row:last-child { border-bottom: none; }
+  .threshold-row .label { color: var(--muted); }
+  .threshold-row .val { font-weight: 600; }
+  .val.eng { color: var(--eng); }
+  .val.scot { color: var(--scot); }
+
+  .key-updates {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .key-updates h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+  .update-item {
+    display: flex; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .update-item:last-child { border-bottom: none; }
+  .update-badge {
+    background: var(--tag-bg);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .badge-new { background: rgba(56,217,169,0.15); color: var(--accent); }
+  .badge-eng { background: rgba(232,163,37,0.15); color: var(--eng); }
+  .badge-scot { background: rgba(59,130,246,0.15); color: var(--scot); }
+  .update-text { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .update-text strong { color: var(--text); }
+
+  /* ── TABLES ── */
+  .tab-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+  }
+  .nation-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-eng { background: var(--eng); }
+  .dot-scot { background: var(--scot); }
+  .tab-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #fff;
+  }
+  .tab-header .desc {
+    font-size: 13px; color: var(--muted);
+    margin-left: auto;
+    max-width: 380px;
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--surface);
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    white-space: nowrap;
+  }
+  thead th:first-child { min-width: 36px; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  td {
+    padding: 14px 16px;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  td:first-child {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--muted);
+    text-align: center;
+    width: 44px;
+  }
+  .step-name {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .step-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .leg-list { display: flex; flex-direction: column; gap: 5px; }
+  .leg-tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: inline-block;
+    line-height: 1.5;
+  }
+  .leg-tag strong { color: var(--text); font-weight: 600; }
+  .leg-tag.highlight-eng { border-color: var(--eng-dim); background: rgba(232,163,37,0.05); }
+  .leg-tag.highlight-scot { border-color: var(--scot-dim); background: rgba(59,130,246,0.05); }
+  .timeframe {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .authority {
+    font-size: 12.5px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .authority-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .notes-cell { font-size: 12px; color: var(--muted); max-width: 240px; line-height: 1.6; }
+  .notes-cell ul { padding-left: 14px; margin-top: 4px; }
+  .notes-cell li { margin-bottom: 3px; }
+
+  /* ── LEGISLATION TAB ── */
+  .leg-section { margin-bottom: 36px; }
+  .leg-section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+    color: #fff;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .leg-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .leg-section-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .leg-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .leg-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    transition: border-color 0.2s;
+  }
+  .leg-card:hover { border-color: #3d4f68; }
+  .leg-card.eng-card { border-left: 3px solid var(--eng); }
+  .leg-card.scot-card { border-left: 3px solid var(--scot); }
+  .leg-card.both-card { border-left: 3px solid var(--accent); }
+  .leg-card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .leg-card-name {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .leg-card-year {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 500;
+    background: var(--tag-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .leg-card-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .applicability-badges {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .ap-badge {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .ap-eng { background: rgba(232,163,37,0.15); color: var(--eng); }
+  .ap-scot { background: rgba(59,130,246,0.15); color: var(--scot); }
+  .ap-bess { background: rgba(56,217,169,0.12); color: var(--accent); }
+  .ap-solar { background: rgba(255,200,0,0.1); color: #ffd43b; }
+
+  /* ── ASSESSMENTS TAB ── */
+  .assess-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+  .assess-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .assess-icon {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .assess-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .assess-abbr {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .assess-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .assess-items { font-size: 12px; color: var(--muted); }
+  .assess-items li { margin-bottom: 4px; padding-left: 4px; }
+  .assess-trigger {
+    display: inline-block;
+    background: var(--tag-bg);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ── CONSULTEES ── */
+  .consultee-section { margin-bottom: 28px; }
+  .consultee-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .consultee-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .consultee-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .consultee-chip .c-name { font-weight: 600; color: var(--text); }
+  .consultee-chip .c-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .consultee-chip.mandatory { border-color: rgba(56,217,169,0.4); }
+  .consultee-chip.mandatory .c-name::after {
+    content: ' ★';
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px 40px 0;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    line-height: 1.7;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 700px) {
+    header, main, nav { padding-left: 18px; padding-right: 18px; }
+    .tab-header { flex-wrap: wrap; }
+    .tab-header .desc { text-align: left; margin-left: 0; }
+    td { padding: 10px 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Urban Planning Reference Guide · 2025/2026</div>
+  <h1>Solar PV &amp; <em>BESS</em> Farm<br>Planning Applications</h1>
+  <p class="header-subtitle">A comprehensive reference for planning practitioners in <strong>England</strong> and <strong>Scotland</strong> — covering thresholds, legislation, application steps, assessments, and key consultees.</p>
+  <div class="header-meta">
+    <div class="meta-pill">🏴󠁧󠁢󠁥󠁮󠁧󠁿 <span>England NSIP threshold: 100 MW</span> (from Dec 2025)</div>
+    <div class="meta-pill">🏴󠁧󠁢󠁳󠁣󠁴󠁿 <span>Scotland ECU threshold: 50 MW</span></div>
+    <div class="meta-pill">⚡ <span>BESS (England):</span> All sizes → LPA</div>
+    <div class="meta-pill">⚡ <span>BESS (Scotland):</span> &gt;50 MW → ECU</div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="switchTab('overview')">Overview</button>
+  <button class="nav-btn" onclick="switchTab('england')">🏴󠁧󠁢󠁥󠁮󠁧󠁿 England — Application Steps</button>
+  <button class="nav-btn" onclick="switchTab('scotland')">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland — Application Steps</button>
+  <button class="nav-btn" onclick="switchTab('legislation')">Legislation &amp; Policy</button>
+  <button class="nav-btn" onclick="switchTab('assessments')">Required Assessments</button>
+  <button class="nav-btn" onclick="switchTab('consultees')">Key Consultees</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<div id="overview" class="section active">
+  <div class="overview-grid">
+    <div class="info-card">
+      <h3>England — Decision Thresholds</h3>
+      <div class="threshold-row"><span class="label">Solar &lt; 100 MW</span><span class="val eng">LPA Decision</span></div>
+      <div class="threshold-row"><span class="label">Solar ≥ 100 MW (from Dec 2025)</span><span class="val eng">NSIP / DCO (SoS)</span></div>
+      <div class="threshold-row"><span class="label">BESS (any size)</span><span class="val eng">LPA Decision</span></div>
+      <div class="threshold-row"><span class="label">Transitional 50–100 MW</span><span class="val eng">LPA or DCO (to Dec 2026)</span></div>
+    </div>
+    <div class="info-card">
+      <h3>Scotland — Decision Thresholds</h3>
+      <div class="threshold-row"><span class="label">Solar ≤ 50 MW</span><span class="val scot">LPA (local authority)</span></div>
+      <div class="threshold-row"><span class="label">Solar &gt; 50 MW</span><span class="val scot">ECU / Scottish Ministers</span></div>
+      <div class="threshold-row"><span class="label">BESS ≤ 50 MW</span><span class="val scot">LPA Decision</span></div>
+      <div class="threshold-row"><span class="label">BESS &gt; 50 MW</span><span class="val scot">ECU (Section 36, Electricity Act 1989)</span></div>
+    </div>
+    <div class="info-card">
+      <h3>Indicative Timelines</h3>
+      <div class="threshold-row"><span class="label">LPA (standard) — England</span><span class="val eng">8–13 weeks</span></div>
+      <div class="threshold-row"><span class="label">LPA complex — England</span><span class="val eng">6–12 months</span></div>
+      <div class="threshold-row"><span class="label">NSIP / DCO — England</span><span class="val eng">12–18 months</span></div>
+      <div class="threshold-row"><span class="label">LPA — Scotland</span><span class="val scot">Up to 4 months (major dev)</span></div>
+      <div class="threshold-row"><span class="label">Section 36 — Scotland</span><span class="val scot">12–24+ months</span></div>
+    </div>
+  </div>
+
+  <div class="key-updates">
+    <h3>Key 2024–2025 Changes to Be Aware Of</h3>
+    <div class="update-item">
+      <span class="update-badge badge-new">DEC 2025</span>
+      <span class="update-text"><strong>England NSIP threshold raised to 100 MW</strong> for solar and onshore wind via the Infrastructure Planning (Onshore Wind and Solar Generating Stations) Order 2025. Transitional period allows 50–100 MW projects to choose LPA or DCO route until Dec 2026.</span>
+    </div>
+    <div class="update-item">
+      <span class="update-badge badge-eng">NPPF 2024</span>
+      <span class="update-text"><strong>Updated NPPF (December 2024)</strong> introduces new Green Belt policy for renewables — solar farms &lt;100 MW in the Green Belt require demonstration of "very special circumstances".</span>
+    </div>
+    <div class="update-item">
+      <span class="update-badge badge-eng">NPS 2025</span>
+      <span class="update-text"><strong>Revised National Policy Statements EN-1 &amp; EN-3 (April 2025)</strong> — new consultations opened to align with the Clean Power 2030 Action Plan. Relevant for all NSIP-level applications.</span>
+    </div>
+    <div class="update-item">
+      <span class="update-badge badge-eng">BESS</span>
+      <span class="update-text"><strong>BESS Environmental Permitting</strong> — DEFRA is consulting on bringing BESS into the Environmental Permitting Regulations 2016 (England/Wales). Operators must already consider EPR if backup generators are present.</span>
+    </div>
+    <div class="update-item">
+      <span class="update-badge badge-scot">SCOTLAND</span>
+      <span class="update-text"><strong>NPF4 (February 2023, ongoing)</strong> — Scotland's National Planning Framework 4 is now the development plan. NPF4 Policy 3 requires biodiversity enhancement for all major/EIA developments. ECU decisions now under scrutiny for NPF4 compliance.</span>
+    </div>
+    <div class="update-item">
+      <span class="update-badge badge-scot">ECU</span>
+      <span class="update-text"><strong>Scotland ECU Consultation (2025)</strong> — Scottish Government consulting on whether the 50 MW ECU threshold should change and whether more decisions should move back to LPAs. Watch for threshold changes.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ENGLAND TABLE ══════════════════════ -->
+<div id="england" class="section">
+  <div class="tab-header">
+    <div class="nation-dot dot-eng"></div>
+    <h2>England — Planning Application Steps</h2>
+    <p class="desc">Two routes: LPA (under 100 MW) and NSIP/DCO (100 MW+). All BESS go to LPA regardless of size.</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Stage</th>
+          <th>Decision Authority</th>
+          <th>Legislation &amp; Policy Framework</th>
+          <th>Timeframe</th>
+          <th>Key Requirements &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td>1</td>
+          <td><div class="step-name">Site Selection &amp; Feasibility</div><div class="step-sub">Pre-application</div></td>
+          <td><div class="authority">Developer / Landowner</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>NPPF 2024</strong> — Paras 158–165 (Renewables)</span>
+              <span class="leg-tag"><strong>NPPF Para 174</strong> — Agricultural Land (BMV avoidance)</span>
+              <span class="leg-tag"><strong>PPG: Renewable Energy</strong> — Siting criteria</span>
+              <span class="leg-tag"><strong>Local Development Plan</strong> — Energy policies</span>
+            </div>
+          </td>
+          <td><span class="timeframe">1–6 months</span></td>
+          <td class="notes-cell">Avoid Grade 1 &amp; 2 (Best &amp; Most Versatile) agricultural land. Prefer brownfield/Grade 3b–5. Check flood risk zones, heritage assets, ecology designations, grid connection availability.</td>
+        </tr>
+
+        <tr>
+          <td>2</td>
+          <td><div class="step-name">EIA Screening</div><div class="step-sub">Scoping request (if EIA required)</div></td>
+          <td><div class="authority">LPA <em>(under 100 MW)</em><br>Planning Inspectorate <em>(NSIP)</em></div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-eng"><strong>T&amp;CP (EIA) Regulations 2017</strong> — Schedule 2, col. 3</span>
+              <span class="leg-tag"><strong>Planning Act 2008</strong> — S.42 (NSIP scoping)</span>
+              <span class="leg-tag"><strong>Infrastructure Planning (EIA) Regs 2017</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">5 weeks (screening)<br>+5 weeks (scoping)</span></td>
+          <td class="notes-cell">Solar &gt;0.5 ha is Schedule 2 EIA development. Most commercial solar/BESS will require full EIA. Scoping Opinion from LPA defines what topics must be assessed. For NSIP, submit Preliminary Environmental Information (PEI).</td>
+        </tr>
+
+        <tr>
+          <td>3</td>
+          <td><div class="step-name">Pre-Application Consultation (PAC)</div><div class="step-sub">Statutory for NSIP; recommended for LPA</div></td>
+          <td><div class="authority">LPA / Planning Inspectorate / Statutory Consultees</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-eng"><strong>Planning Act 2008 S.42–S.47</strong> — NSIP pre-app duties</span>
+              <span class="leg-tag"><strong>Infrastructure Planning Regs 2009</strong></span>
+              <span class="leg-tag"><strong>TCPA 1990 S.73/S.77</strong></span>
+              <span class="leg-tag"><strong>PPG: Pre-application engagement</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">3–6 months</span></td>
+          <td class="notes-cell">NSIP: Statutory consultation with LPA, parish councils, statutory consultees, affected public (min. 28 days). Must record responses. LPA route: strongly advised to engage early. Produce Statement of Community Consultation (SoCC).</td>
+        </tr>
+
+        <tr>
+          <td>4</td>
+          <td><div class="step-name">Environmental Impact Assessment</div><div class="step-sub">Environmental Statement (ES)</div></td>
+          <td><div class="authority">Developer (prepared by technical consultants)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-eng"><strong>T&amp;CP (EIA) Regulations 2017</strong></span>
+              <span class="leg-tag"><strong>Habitats Regs 2017</strong> — HRA if near SAC/SPA</span>
+              <span class="leg-tag"><strong>Wildlife &amp; Countryside Act 1981</strong></span>
+              <span class="leg-tag"><strong>Environment Act 2021</strong> — BNG (10% net gain)</span>
+              <span class="leg-tag"><strong>Water Framework Dir. (retained)</strong></span>
+              <span class="leg-tag"><strong>Historic Environment (Wales) Act / PPG Heritage</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">6–18 months</span></td>
+          <td class="notes-cell">ES covers: Landscape &amp; Visual, Ecology &amp; Biodiversity, Heritage, Hydrology/Flood, Noise, Glint &amp; Glare, Agricultural Land, Transport, Socio-economics. BNG (10% net gain) mandatory since Feb 2024. Prepare Biodiversity Net Gain Plan.</td>
+        </tr>
+
+        <tr>
+          <td>5</td>
+          <td><div class="step-name">Grid Connection Application</div><div class="step-sub">Run in parallel</div></td>
+          <td><div class="authority">National Grid / DNO (Distribution Network Operator)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>Electricity Act 1989</strong> — Connection rights</span>
+              <span class="leg-tag"><strong>Energy Act 2023</strong> — Grid reform measures</span>
+              <span class="leg-tag"><strong>OFGEM Connection Reform 2024</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">2–10+ years (backlog)</span></td>
+          <td class="notes-cell">Apply to relevant DNO (under 132 kV) or National Grid ESO (transmission). Grid connection queue backlog is a major risk — apply as early as possible. Connection offer may impose specific substation/cable route requirements affecting planning.</td>
+        </tr>
+
+        <tr>
+          <td>6</td>
+          <td><div class="step-name">Planning Application Submission</div><div class="step-sub">Full planning application (LPA) or DCO (NSIP)</div></td>
+          <td><div class="authority">LPA <em>(&lt;100 MW)</em><br>Planning Inspectorate &amp; SoS <em>(≥100 MW)</em></div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-eng"><strong>TCPA 1990</strong> — Core planning law (LPA route)</span>
+              <span class="leg-tag highlight-eng"><strong>Planning Act 2008</strong> — DCO process (NSIP)</span>
+              <span class="leg-tag"><strong>NPPF 2024</strong> — Material consideration</span>
+              <span class="leg-tag"><strong>NPS EN-1 (2025)</strong> — Overarching Energy NPS</span>
+              <span class="leg-tag"><strong>NPS EN-3 (2025)</strong> — Renewable Energy NPS</span>
+              <span class="leg-tag"><strong>T&amp;CP (Development Management) Order 2015</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">Submission + validation: 2–4 weeks</span></td>
+          <td class="notes-cell">Application documents: Planning Statement, Design &amp; Access Statement, ES + Non-Technical Summary, Landscape Visual Impact Assessment, Heritage Statement, Flood Risk Assessment, Transport Assessment, Agricultural Land Assessment, Draft Decommissioning Plan, Fire Strategy (BESS), BNG Plan, Draft S.106 heads of terms.</td>
+        </tr>
+
+        <tr>
+          <td>7</td>
+          <td><div class="step-name">Statutory Consultation &amp; Publicity</div></td>
+          <td><div class="authority">LPA / Planning Inspectorate</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>TCPA 1990 S.65</strong> — Publicity requirements</span>
+              <span class="leg-tag"><strong>T&amp;CP (Dev. Mgmt. Procedure) Order 2015</strong></span>
+              <span class="leg-tag"><strong>Planning Act 2008 S.56</strong> — NSIP publicity</span>
+            </div>
+          </td>
+          <td><span class="timeframe">28 days minimum (LPA)<br>28–40 days (NSIP)</span></td>
+          <td class="notes-cell">Site notice, newspaper advertisement, notification to neighbours. Statutory consultees include: Natural England, Historic England, Environment Agency, HSE, Highways England, Local Highway Authority, Parish Council, CPRE, OFGEM (grid). BESS: HSE and local fire service are key consultees.</td>
+        </tr>
+
+        <tr>
+          <td>8</td>
+          <td><div class="step-name">Examination / Assessment</div><div class="step-sub">LPA officer report or NSIP Examination</div></td>
+          <td><div class="authority">LPA Planning Officer<br><em>or</em> Planning Inspectorate (NSIP)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>NPPF 2024</strong> — S.15 Climate &amp; Energy</span>
+              <span class="leg-tag"><strong>NPS EN-1 / EN-3 (NSIP)</strong></span>
+              <span class="leg-tag"><strong>Local Plan policies</strong></span>
+              <span class="leg-tag"><strong>Conservation of Habitats &amp; Species Regs 2017</strong></span>
+              <span class="leg-tag"><strong>Planning (Listed Buildings &amp; Conservation Areas) Act 1990</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">8–13 weeks (LPA)<br>6 months examination (NSIP)</span></td>
+          <td class="notes-cell">LPA: Officer assesses ES, representations, consultee responses against local plan and NPPF. NSIP: Written questions, hearings, site inspection. Key issues: landscape/visual impact, ecology, heritage, agricultural land, residential amenity, cumulative impact, glint &amp; glare, flood risk.</td>
+        </tr>
+
+        <tr>
+          <td>9</td>
+          <td><div class="step-name">Decision</div><div class="step-sub">Planning permission or Development Consent Order</div></td>
+          <td><div class="authority">LPA Planning Committee<br><em>or</em> Secretary of State (NSIP)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>TCPA 1990 S.70</strong> — LPA decision</span>
+              <span class="leg-tag"><strong>Planning Act 2008 S.114</strong> — DCO decision</span>
+              <span class="leg-tag highlight-eng"><strong>NPPF Para 158</strong> — Acceptable impacts test</span>
+            </div>
+          </td>
+          <td><span class="timeframe">Within 13 weeks (LPA, EIA)<br>3 months post-exam (NSIP)</span></td>
+          <td class="notes-cell">Permission typically granted with conditions: working hours, landscaping, decommissioning bond, noise limits, glint monitoring, ecological management plan. S.106 agreement may require community fund contributions, agricultural land restoration.</td>
+        </tr>
+
+        <tr>
+          <td>10</td>
+          <td><div class="step-name">Post-Permission Discharges</div><div class="step-sub">Reserved conditions &amp; compliance</div></td>
+          <td><div class="authority">LPA / Environment Agency / HSE</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>TCPA 1990 S.96A / S.73</strong></span>
+              <span class="leg-tag"><strong>Environmental Permitting Regs 2016</strong> — BESS permit (pending)</span>
+              <span class="leg-tag"><strong>Building Regulations 2010</strong></span>
+              <span class="leg-tag"><strong>CDM Regulations 2015</strong></span>
+              <span class="leg-tag"><strong>Electricity at Work Regs 1989</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">Ongoing (pre-construction → operation)</span></td>
+          <td class="notes-cell">Discharge pre-commencement conditions. Submit Construction Environmental Management Plan (CEMP), Ecological Mitigation Plan, Decommissioning &amp; Restoration Plan. BESS: Obtain EPR permit if required, COMAH assessment if hazardous threshold crossed, BSI BS EN IEC 62933 compliance.</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════ SCOTLAND TABLE ══════════════════════ -->
+<div id="scotland" class="section">
+  <div class="tab-header">
+    <div class="nation-dot dot-scot"></div>
+    <h2>Scotland — Planning Application Steps</h2>
+    <p class="desc">Two routes: LPA (≤50 MW) and Energy Consents Unit/Section 36 (&gt;50 MW). BESS &gt;50 MW also goes to ECU.</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Stage</th>
+          <th>Decision Authority</th>
+          <th>Legislation &amp; Policy Framework</th>
+          <th>Timeframe</th>
+          <th>Key Requirements &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td>1</td>
+          <td><div class="step-name">Site Selection &amp; Feasibility</div><div class="step-sub">Pre-application</div></td>
+          <td><div class="authority">Developer / Landowner</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>NPF4 (2023)</strong> — Policy 1 (Net Zero), Policy 2 (Climate)</span>
+              <span class="leg-tag highlight-scot"><strong>NPF4 Policy 17</strong> — Renewable energy</span>
+              <span class="leg-tag highlight-scot"><strong>NPF4 Policy 5d</strong> — Peatland &amp; carbon-rich soils</span>
+              <span class="leg-tag"><strong>Local Development Plan (LDP)</strong></span>
+              <span class="leg-tag"><strong>Scottish Planning Policy (SPP) 2014</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">1–6 months</span></td>
+          <td class="notes-cell">Key siting considerations: peatland/carbon-rich soils (peat survey required if present), Wild Land Areas, National Scenic Areas, National Parks, SACs/SPAs/SSSIs, aviation constraints, agricultural land (MLURI classification). Check proximity to grid.</td>
+        </tr>
+
+        <tr>
+          <td>2</td>
+          <td><div class="step-name">Notification of New Project (Pre-App Form)</div><div class="step-sub">Section 36 route only</div></td>
+          <td><div class="authority">Energy Consents Unit (ECU)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>Electricity Act 1989 S.36</strong></span>
+              <span class="leg-tag"><strong>Electricity Works (Environmental Impact Assessment) (Scotland) Regs 2017</strong></span>
+              <span class="leg-tag"><strong>ECU Guidance 2022</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">ECU responds within 21 days</span></td>
+          <td class="notes-cell">Submit pre-application notification form to ECU. A case officer is assigned. Discuss EIA requirements, scoping, consultation strategy. This step is mandatory for &gt;50 MW projects before formal application. For LPA route (≤50 MW), proceed directly to PAN.</td>
+        </tr>
+
+        <tr>
+          <td>3</td>
+          <td><div class="step-name">Pre-Application Notification (PAN) &amp; Community Consultation</div><div class="step-sub">Mandatory for national/major developments</div></td>
+          <td><div class="authority">Local Planning Authority + Community</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>Town &amp; Country Planning (Scotland) Act 1997 S.35A</strong></span>
+              <span class="leg-tag highlight-scot"><strong>Development Management Procedure (Scotland) Order 2013</strong></span>
+              <span class="leg-tag"><strong>Hierarchy of Developments (Scotland) Regs 2009</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">12 weeks minimum community consultation</span></td>
+          <td class="notes-cell"><strong>Scotland uniquely requires</strong> community consultation regardless of size for all solar/BESS. Publish PAN with LPA; hold public events; produce Proposal of Application Notice report. S36 applications: no statutory PAC, but guidance strongly expects pre-app community engagement.</td>
+        </tr>
+
+        <tr>
+          <td>4</td>
+          <td><div class="step-name">EIA Scoping &amp; Environmental Impact Assessment</div></td>
+          <td><div class="authority">LPA (≤50 MW) or ECU (&gt;50 MW)<br>NatureScot (mandatory consultee)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>Electricity Works (EIA) (Scotland) Regs 2017</strong></span>
+              <span class="leg-tag highlight-scot"><strong>T&amp;CP (EIA) (Scotland) Regs 2017</strong> (LPA route)</span>
+              <span class="leg-tag"><strong>Conservation (Habitats &amp; Species) Regs 2017</strong></span>
+              <span class="leg-tag"><strong>Nature Conservation (Scotland) Act 2004</strong></span>
+              <span class="leg-tag"><strong>Wildlife &amp; Natural Environment (Scotland) Act 2011</strong></span>
+              <span class="leg-tag"><strong>Environmental Authorisations (Scotland) Regs 2018</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">6–18 months</span></td>
+          <td class="notes-cell">NatureScot pre-application guidance is essential — covers habitat surveys, peat assessments, landscape character, Wild Land impact assessment, NSA assessment. Scotland uses its own Biodiversity Metric (in development). UKHab or Phase 1 habitat surveys required. Peat survey mandatory if carbon-rich soils present.</td>
+        </tr>
+
+        <tr>
+          <td>5</td>
+          <td><div class="step-name">Grid Connection Application</div><div class="step-sub">Run in parallel</div></td>
+          <td><div class="authority">SSEN Transmission / SSEN Distribution / SP Energy Networks</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>Electricity Act 1989</strong> — Connection rights</span>
+              <span class="leg-tag"><strong>Energy Act 2023</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">2–7+ years</span></td>
+          <td class="notes-cell">Scotland: Scottish &amp; Southern Electricity Networks (SSEN) in north/central, SP Energy Networks in south. Significant grid constraints in Highlands. Apply early — connection offers define substation and cable route which feeds into the ES and planning application.</td>
+        </tr>
+
+        <tr>
+          <td>6</td>
+          <td><div class="step-name">Formal Application Submission</div><div class="step-sub">Planning application (LPA) or S.36 Consent (ECU)</div></td>
+          <td><div class="authority">LPA (≤50 MW)<br>ECU / Scottish Ministers (&gt;50 MW)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>T&amp;CP (Scotland) Act 1997</strong> — LPA applications</span>
+              <span class="leg-tag highlight-scot"><strong>Electricity Act 1989 S.36</strong> — ECU/S36</span>
+              <span class="leg-tag highlight-scot"><strong>NPF4 (2023)</strong> — Part of the development plan</span>
+              <span class="leg-tag"><strong>Schedule 9 — Electricity Act 1989</strong> — Environmental duties</span>
+              <span class="leg-tag"><strong>Electricity (Applications for Consent) (Fees) (Scotland) Regs 2022</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">Submission + validation: 2–4 weeks</span></td>
+          <td class="notes-cell">LPA documents (major): Planning Statement, EIA Report (ES), Design &amp; Access Statement, BNG Plan, Peat Survey (if applicable), Wild Land Impact Assessment (if applicable), Landscape &amp; Visual Impact Assessment, Heritage Assessment, Flood Risk Assessment, Noise Assessment, Transport Assessment, Draft Decommissioning Plan, Fire Safety Strategy (BESS). S.36: same plus ECU fee payment and Schedule 9 statement.</td>
+        </tr>
+
+        <tr>
+          <td>7</td>
+          <td><div class="step-name">Statutory Publicity &amp; Consultation</div></td>
+          <td><div class="authority">LPA / ECU</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag"><strong>Dev. Management Procedure (Scotland) Order 2013</strong></span>
+              <span class="leg-tag"><strong>Electricity Works (EIA) (Scotland) Regs 2017</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">28 days (LPA)<br>28–42 days (S.36)</span></td>
+          <td class="notes-cell">Statutory consultees: NatureScot, Historic Environment Scotland, SEPA, Transport Scotland, local council (for S.36), community councils, utility companies. Public notice in local/national newspapers. Gaelic notice required if in Gaelic-speaking area.</td>
+        </tr>
+
+        <tr>
+          <td>8</td>
+          <td><div class="step-name">Assessment &amp; Examination</div><div class="step-sub">Officer report (LPA) or Public Local Inquiry (PLI)</div></td>
+          <td><div class="authority">LPA Planning Officer / Committee<br>DPEA (if PLI required)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>NPF4 2023</strong> — Policies 1, 2, 3, 4, 5, 17</span>
+              <span class="leg-tag"><strong>Scottish Planning Policy 2014</strong></span>
+              <span class="leg-tag highlight-scot"><strong>T&amp;CP (Scotland) Act 1997 S.26A</strong></span>
+              <span class="leg-tag"><strong>Electricity Act 1989 Schedule 8</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">Up to 4 months (major, LPA)<br>12–24 months (S.36 with PLI)</span></td>
+          <td class="notes-cell">S.36: If LPA objects, the application is referred to DPEA for a Public Local Inquiry (PLI). Reporter's report issued to Scottish Ministers for final decision. NPF4 Policy 3 (biodiversity) must show development leaves biodiversity in a demonstrably better state. NPF4 Policy 4 covers designated areas.</td>
+        </tr>
+
+        <tr>
+          <td>9</td>
+          <td><div class="step-name">Decision</div><div class="step-sub">Planning permission or S.36 Consent with deemed planning permission</div></td>
+          <td><div class="authority">LPA Planning Committee (≤50 MW)<br>Scottish Ministers via ECU (&gt;50 MW)</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>T&amp;CP (Scotland) Act 1997</strong></span>
+              <span class="leg-tag highlight-scot"><strong>Electricity Act 1989 S.36 + deemed planning permission</strong></span>
+              <span class="leg-tag"><strong>NPF4 Policy 17</strong> — Renewable energy support</span>
+            </div>
+          </td>
+          <td><span class="timeframe">LPA: 4 months target (major)<br>S.36: 12–24+ months</span></td>
+          <td class="notes-cell">S.36 grants both energy consent AND deemed planning permission — avoiding a separate planning application. Conditions: ecological management, peat restoration, decommissioning bond, noise, landscape reinstatement, community fund. NPF4 now requires explicit biodiversity enhancement conditions.</td>
+        </tr>
+
+        <tr>
+          <td>10</td>
+          <td><div class="step-name">Post-Consent Discharges &amp; Compliance</div></td>
+          <td><div class="authority">LPA / SEPA / HSE / Scottish Government</div></td>
+          <td>
+            <div class="leg-list">
+              <span class="leg-tag highlight-scot"><strong>Environmental Authorisations (Scotland) Regs 2018</strong></span>
+              <span class="leg-tag"><strong>Water Environment (Controlled Activities) (Scotland) Regs 2011</strong> — CAR licence</span>
+              <span class="leg-tag"><strong>Wildlife &amp; Natural Environment (Scotland) Act 2011</strong></span>
+              <span class="leg-tag"><strong>CDM Regulations 2015</strong></span>
+            </div>
+          </td>
+          <td><span class="timeframe">Ongoing</span></td>
+          <td class="notes-cell">Discharge planning conditions. Obtain CAR licence from SEPA for any watercourse works. Submit CEMP, Habitat Management Plan, Peat Management Plan, Decommissioning &amp; Restoration Plan. BESS: Environmental Authorisations (Scotland) Regs 2018 — equivalent to EPR. Ensure compliance with Scottish Building Standards.</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════ LEGISLATION ══════════════════════ -->
+<div id="legislation" class="section">
+
+  <div class="leg-section">
+    <div class="leg-section-title">Primary Planning Legislation</div>
+    <p class="leg-section-subtitle">Core Acts governing the planning application process.</p>
+    <div class="leg-cards">
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">Town and Country Planning Act 1990</div><div class="leg-card-year">1990</div></div>
+        <div class="leg-card-desc">Primary planning legislation for England. Governs LPA decision-making, permitted development, planning conditions, Section 106 agreements, and appeals. Core framework for all solar/BESS under 100 MW.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">Town and Country Planning (Scotland) Act 1997</div><div class="leg-card-year">1997 (as amended)</div></div>
+        <div class="leg-card-desc">Scotland's primary planning Act. Governs LPA decisions, development plans, deemed planning permission linked to S.36 consent. Amended by Planning (Scotland) Act 2019.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">Planning Act 2008</div><div class="leg-card-year">2008</div></div>
+        <div class="leg-card-desc">Establishes the Nationally Significant Infrastructure Projects (NSIP) regime and Development Consent Order (DCO) process. Applies to solar/BESS ≥100 MW in England. Sets out pre-application consultation duties under Sections 42–47.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-solar">Solar ≥100MW</span></div>
+      </div>
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">Electricity Act 1989</div><div class="leg-card-year">1989 (as amended)</div></div>
+        <div class="leg-card-desc">Section 36: Consent for generating stations &gt;50 MW (Scotland) or as part of DCO (England). Schedule 9: Environmental duties for applicants. Section 36C: Variation of consents. Underpins ECU process in Scotland.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland (&gt;50MW)</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="leg-section">
+    <div class="leg-section-title">National Policy Frameworks &amp; Statements</div>
+    <p class="leg-section-subtitle">The policy frameworks decision-makers must weigh applications against.</p>
+    <div class="leg-cards">
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">National Planning Policy Framework (NPPF) 2024</div><div class="leg-card-year">Dec 2024</div></div>
+        <div class="leg-card-desc">The primary material consideration for all LPA decisions in England. Chapter 14 (Para 158–165) covers climate change and renewable energy. Para 174: Best &amp; Most Versatile agricultural land. Para 151: Green Belt. Removed footnotes restricting onshore wind (July 2024).</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">NPS EN-1: Overarching Energy (2025 revision)</div><div class="leg-card-year">2025</div></div>
+        <div class="leg-card-desc">Overarching National Policy Statement for energy infrastructure. Mandatory for Secretary of State when deciding NSIP/DCO applications. Sets out need for energy infrastructure and assessment principles. Updated 2025 to align with Clean Power 2030.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England NSIP</span><span class="ap-badge ap-solar">Solar ≥100MW</span></div>
+      </div>
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">NPS EN-3: Renewable Energy Infrastructure (2025 revision)</div><div class="leg-card-year">2025</div></div>
+        <div class="leg-card-desc">Specific NPS for renewable energy including solar PV and BESS. Guides NSIP decision-making on siting, environmental impacts, and design. Prefers previously developed or lower-grade agricultural land but does not prohibit agricultural land use.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England NSIP</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">National Planning Framework 4 (NPF4) 2023</div><div class="leg-card-year">Feb 2023</div></div>
+        <div class="leg-card-desc">Scotland's statutory development plan at national level. Policy 17 supports renewable energy. Policy 3 mandates biodiversity enhancement (net positive). Policy 4 protects designated areas. Policy 5d requires peat surveys. National Development 4 designates strategic renewable energy as nationally significant.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">Scottish Planning Policy (SPP) 2014</div><div class="leg-card-year">2014</div></div>
+        <div class="leg-card-desc">Still a material consideration for energy developments in Scotland. Sets out principles for development management, renewable energy, and landscape. Being progressively superseded by NPF4 but remains relevant guidance.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-solar">Solar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="leg-section">
+    <div class="leg-section-title">EIA &amp; Environmental Legislation</div>
+    <div class="leg-cards">
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">T&amp;CP (Environmental Impact Assessment) Regulations 2017</div><div class="leg-card-year">2017 (amended 2025)</div></div>
+        <div class="leg-card-desc">Implements the EIA Directive in England for LPA applications. Schedule 2 includes solar farms &gt;0.5 ha and energy storage as EIA development. Requires screening, scoping, Environmental Statement, and Non-Technical Summary.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">Electricity Works (EIA) (Scotland) Regulations 2017</div><div class="leg-card-year">2017</div></div>
+        <div class="leg-card-desc">EIA framework for Section 36 (ECU) applications in Scotland. Sets out screening, scoping, and ES requirements for generating stations. Parallel to the T&amp;CP EIA Regs but specific to the Electricity Act consent route.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-solar">Solar &gt;50MW</span><span class="ap-badge ap-bess">BESS &gt;50MW</span></div>
+      </div>
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">Conservation of Habitats and Species Regulations 2017</div><div class="leg-card-year">2017</div></div>
+        <div class="leg-card-desc">Requires Habitats Regulations Assessment (HRA) / Appropriate Assessment if a project could affect a Special Area of Conservation (SAC) or Special Protection Area (SPA). Applies UK-wide.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-scot">Scotland</span></div>
+      </div>
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">Environment Act 2021 — Biodiversity Net Gain</div><div class="leg-card-year">2021</div></div>
+        <div class="leg-card-desc">Mandatory 10% Biodiversity Net Gain (BNG) for major development in England (from Feb 2024). Requires a BNG Assessment using the DEFRA Biodiversity Metric and a BNG Plan. BESS and solar are not exempt. Offsite BNG via statutory credits if on-site delivery insufficient.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="leg-section">
+    <div class="leg-section-title">BESS-Specific Legislation &amp; Safety</div>
+    <div class="leg-cards">
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">Environmental Permitting (England &amp; Wales) Regulations 2016</div><div class="leg-card-year">2016 (BESS consultation pending)</div></div>
+        <div class="leg-card-desc">DEFRA consulting on bringing BESS into the EPR regime. Sites with backup diesel generators may already require a permit. Policed by the Environment Agency. Watch for formal inclusion of BESS under standard rules permits.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">Environmental Authorisations (Scotland) Regulations 2018</div><div class="leg-card-year">2018</div></div>
+        <div class="leg-card-desc">Scottish equivalent of the EPR. Regulated by SEPA. BESS operators with emissions or discharge activities must comply. Consolidates environmental controls including water discharges, waste, and emissions.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">Planning (Hazardous Substances) Regulations 2015</div><div class="leg-card-year">2015</div></div>
+        <div class="leg-card-desc">May apply to BESS sites depending on quantity of flammable/hazardous materials held. Requires Hazardous Substances Consent from the Health &amp; Safety Executive if thresholds are exceeded. HSE must be consulted as statutory consultee.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">CDM Regulations 2015 &amp; Electricity at Work Regs 1989</div><div class="leg-card-year">2015 / 1989</div></div>
+        <div class="leg-card-desc">Construction Design &amp; Management Regulations apply during construction phase. Electricity at Work Regulations apply to all electrical installations. Both relevant to solar and BESS construction and operation.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-scot">Scotland</span><span class="ap-badge ap-solar">Solar</span><span class="ap-badge ap-bess">BESS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="leg-section">
+    <div class="leg-section-title">Heritage, Landscape &amp; Nature</div>
+    <div class="leg-cards">
+      <div class="leg-card eng-card">
+        <div class="leg-card-top"><div class="leg-card-name">Planning (Listed Buildings &amp; Conservation Areas) Act 1990</div><div class="leg-card-year">1990</div></div>
+        <div class="leg-card-desc">Statutory duty to preserve or enhance character of conservation areas and setting of listed buildings. Relevant to solar farms near heritage assets — requires Heritage Impact Assessment and photomontages.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span></div>
+      </div>
+      <div class="leg-card scot-card">
+        <div class="leg-card-top"><div class="leg-card-name">Historic Environment (Scotland) Act 2014</div><div class="leg-card-year">2014</div></div>
+        <div class="leg-card-desc">Scotland's framework for protecting scheduled monuments, listed buildings, historic gardens, and conservation areas. Historic Environment Scotland (HES) is the statutory consultee for all applications near designated heritage assets.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-scot">Scotland</span></div>
+      </div>
+      <div class="leg-card both-card">
+        <div class="leg-card-top"><div class="leg-card-name">Wildlife &amp; Countryside Act 1981 (as amended)</div><div class="leg-card-year">1981</div></div>
+        <div class="leg-card-desc">Protects SSSIs (Sites of Special Scientific Interest), protected species (bats, birds, reptiles, great crested newts). Triggers ecological surveys and, if protected species are affected, requires species mitigation licences from Natural England/NatureScot.</div>
+        <div class="applicability-badges"><span class="ap-badge ap-eng">England</span><span class="ap-badge ap-scot">Scotland</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ASSESSMENTS ══════════════════════ -->
+<div id="assessments" class="section">
+  <p style="font-size:14px; color:var(--muted); margin-bottom:24px;">Required technical assessments that must be included in the Environmental Statement or submitted alongside the planning application.</p>
+  <div class="assess-grid">
+
+    <div class="assess-card">
+      <div class="assess-icon">🌿</div>
+      <div class="assess-abbr">Ecology &amp; BNG</div>
+      <div class="assess-title">Ecological Impact Assessment + Biodiversity Net Gain</div>
+      <div class="assess-desc">Assesses impacts on habitats and species. Must include Phase 1 Habitat Survey (or UKHab), protected species surveys (bats, birds, reptiles, GCN), and DEFRA BNG Metric calculation (10% net gain mandatory in England).</div>
+      <ul class="assess-items"><li>Bat transect &amp; roost surveys (seasonal)</li><li>Bird Phase 1 &amp; Phase 2 surveys</li><li>Reptile presence/absence surveys</li><li>HRA if near SAC/SPA</li><li>BNG Plan + Habitat Management Plan</li></ul>
+      <span class="assess-trigger">Trigger: All commercial solar/BESS</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">⛰️</div>
+      <div class="assess-abbr">LVIA</div>
+      <div class="assess-title">Landscape &amp; Visual Impact Assessment</div>
+      <div class="assess-desc">Evaluates effects on landscape character and views using photomontages, wireframes, and Zone of Theoretical Visibility (ZTV) mapping. References Landscape Character Assessments and GLVIA3 methodology.</div>
+      <ul class="assess-items"><li>ZTV mapping (bare earth + screening)</li><li>Viewpoint photography &amp; photomontages</li><li>Landscape Character Assessment</li><li>Scotland: Wild Land Impact Assessment (if applicable)</li></ul>
+      <span class="assess-trigger">Trigger: All commercial solar/BESS</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🏛️</div>
+      <div class="assess-abbr">HIA</div>
+      <div class="assess-title">Heritage Impact Assessment</div>
+      <div class="assess-desc">Assesses impacts on designated and undesignated heritage assets (listed buildings, scheduled monuments, conservation areas, archaeology). Follows Historic England/HES guidance on setting assessments.</div>
+      <ul class="assess-items"><li>Desk-based Archaeological Assessment (DBA)</li><li>Setting assessment for listed buildings</li><li>Geophysical survey / trial trenching if required</li><li>Written Scheme of Investigation (WSI)</li></ul>
+      <span class="assess-trigger">Trigger: All sites — especially near designated assets</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">💧</div>
+      <div class="assess-abbr">FRA / HIA</div>
+      <div class="assess-title">Flood Risk Assessment &amp; Hydrology</div>
+      <div class="assess-desc">Required for sites in Flood Zones 2/3 (England) or for any development affecting watercourses. Assesses surface water drainage, run-off rates, and water quality. Drainage Strategy required for all large sites.</div>
+      <ul class="assess-items"><li>Sequential Test (Flood Zone 2/3, England)</li><li>SUDS drainage strategy</li><li>Watercourse diversions (CAR licence in Scotland)</li><li>Groundwater risk assessment (BESS)</li></ul>
+      <span class="assess-trigger">Trigger: Flood zones, watercourses, large impermeable areas</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🌾</div>
+      <div class="assess-abbr">ALC</div>
+      <div class="assess-title">Agricultural Land Classification Assessment</div>
+      <div class="assess-desc">Classifies site land quality (Grade 1–5 in England; MLURI classes in Scotland). Grades 1 and 2 (Best &amp; Most Versatile) are strongly protected in England. Grade 3a assessed case-by-case. Scotland focuses on prime quality agricultural land.</div>
+      <ul class="assess-items"><li>Soil survey and profiling</li><li>DEFRA ALC guidance methodology (England)</li><li>Justification if BMV unavoidable</li></ul>
+      <span class="assess-trigger">Trigger: All greenfield agricultural sites</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🔥</div>
+      <div class="assess-abbr">FSP</div>
+      <div class="assess-title">Fire Safety &amp; Emergency Plan (BESS)</div>
+      <div class="assess-desc">Mandatory for BESS. Covers thermal runaway risk, fire detection/suppression, water containment for firewater runoff (HF acid risk), emergency access, and engagement with local fire services. HSE and fire service statutory consultees.</div>
+      <ul class="assess-items"><li>Thermal runaway risk assessment</li><li>Firewater containment strategy</li><li>BS EN IEC 62933 / UL 9540A compliance</li><li>COMAH assessment if hazardous thresholds exceeded</li></ul>
+      <span class="assess-trigger">Trigger: All BESS applications</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">☀️</div>
+      <div class="assess-abbr">GGA</div>
+      <div class="assess-title">Glint &amp; Glare Assessment</div>
+      <div class="assess-desc">Assesses sun reflection from solar panels affecting aircraft flight paths, road users, and residential receptors. Required by Civil Aviation Authority (CAA) and aviation operators. Uses specialist software to model solar angles and reflectance.</div>
+      <ul class="assess-items"><li>CAA and MoD aviation consultation</li><li>Receptor identification (roads, residential, airports)</li><li>Anti-reflective coating mitigation</li></ul>
+      <span class="assess-trigger">Trigger: All solar farm applications</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🚛</div>
+      <div class="assess-abbr">TA / TP</div>
+      <div class="assess-title">Transport Assessment &amp; Travel Plan</div>
+      <div class="assess-desc">Assesses construction and operational traffic impacts on the local road network. Construction phase typically generates significant HGV movements. Agree a Construction Traffic Management Plan (CTMP) with the local highway authority.</div>
+      <ul class="assess-items"><li>HGV route surveys and swept path analysis</li><li>Abnormal load routes (transformer delivery)</li><li>CTMP and liaison with highway authority</li></ul>
+      <span class="assess-trigger">Trigger: All sites with significant construction traffic</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🌱</div>
+      <div class="assess-abbr">PBA / PSA</div>
+      <div class="assess-title">Peat &amp; Soil Survey (Scotland)</div>
+      <div class="assess-desc">Mandatory in Scotland where carbon-rich soils or peatland are present. Follows Scottish Government peatland survey guidance. Peat depth surveys, peat condition assessment, and carbon balance calculations. Peat Management Plan required.</div>
+      <ul class="assess-items"><li>Carbon and Peatland 2016 map screening</li><li>Detailed peat depth survey (grid probing)</li><li>Peat Management Plan (PMP)</li><li>Compensation/restoration ratios</li></ul>
+      <span class="assess-trigger">Trigger: All Scotland sites on carbon-rich soils or peatland</span>
+    </div>
+
+    <div class="assess-card">
+      <div class="assess-icon">🔊</div>
+      <div class="assess-abbr">NA</div>
+      <div class="assess-title">Noise Assessment</div>
+      <div class="assess-desc">Particularly relevant for BESS (cooling fans, inverters), construction phase noise, and HV transformer hum. Follows BS 4142:2014+A1:2019 for industrial noise and BS 5228 for construction noise.</div>
+      <ul class="assess-items"><li>Background noise surveys (seasonal)</li><li>BS 4142 assessment for BESS plant</li><li>Construction noise BS 5228</li><li>Acoustic mitigation measures</li></ul>
+      <span class="assess-trigger">Trigger: All BESS; solar with significant plant noise</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════ CONSULTEES ══════════════════════ -->
+<div id="consultees" class="section">
+
+  <div class="consultee-section">
+    <div class="consultee-title">🏴󠁧󠁢󠁥󠁮󠁧󠁿 England — Statutory Consultees</div>
+    <div class="consultee-grid">
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Natural England</div>
+        <div class="c-role">SSSIs, protected species, NNRs, BNG, HRA</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Environment Agency</div>
+        <div class="c-role">Flood risk, water quality, contamination, EPR</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Historic England</div>
+        <div class="c-role">Listed buildings, scheduled monuments, conservation areas</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Health &amp; Safety Executive (HSE)</div>
+        <div class="c-role">Hazardous substances, BESS fire risk, COMAH</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Highways England / National Highways</div>
+        <div class="c-role">Strategic road network impacts</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Local Highway Authority</div>
+        <div class="c-role">Local road network, CTMP, abnormal loads</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Civil Aviation Authority (CAA)</div>
+        <div class="c-role">Glint &amp; glare, aviation lighting, radar</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Ministry of Defence (MoD)</div>
+        <div class="c-role">Radar, low-flying, aviation safeguarding</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Network Rail</div>
+        <div class="c-role">If near railway — glint &amp; glare, vibration</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Parish / Town Council</div>
+        <div class="c-role">Local community representations</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Local Fire &amp; Rescue Service</div>
+        <div class="c-role">BESS fire safety, emergency access</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">National Grid / DNO (e.g., UK Power Networks)</div>
+        <div class="c-role">Grid connection, substation, cable route</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Canal &amp; River Trust</div>
+        <div class="c-role">If near waterways/towpaths</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Planning Inspectorate (NSIP only)</div>
+        <div class="c-role">Pre-app, acceptance, examination, recommendation</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="consultee-section">
+    <div class="consultee-title">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland — Statutory Consultees</div>
+    <div class="consultee-grid">
+      <div class="consultee-chip mandatory">
+        <div class="c-name">NatureScot</div>
+        <div class="c-role">SSSIs, protected species, NSAs, Wild Land Areas, HRA, BNG (emerging)</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">SEPA</div>
+        <div class="c-role">Flood risk, water environment, CAR licence, EAR compliance</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Historic Environment Scotland (HES)</div>
+        <div class="c-role">Scheduled monuments, listed buildings, conservation areas</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Energy Consents Unit (ECU)</div>
+        <div class="c-role">Decision-maker for &gt;50 MW — coordinates S.36 process</div>
+      </div>
+      <div class="consultee-chip mandatory">
+        <div class="c-name">Local Planning Authority (S.36 route)</div>
+        <div class="c-role">Statutory consultee for ECU applications; objection triggers PLI</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Transport Scotland</div>
+        <div class="c-role">Strategic transport network, trunk roads, abnormal loads</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Local Council Roads Department</div>
+        <div class="c-role">Local roads, access, CTMP</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">SSEN Transmission / SP Energy Networks</div>
+        <div class="c-role">Grid connection, transmission constraints</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Civil Aviation Authority (CAA) / NATS</div>
+        <div class="c-role">Aviation radar, glint &amp; glare</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Community Councils</div>
+        <div class="c-role">Local representation — formally consulted</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">Health &amp; Safety Executive (HSE)</div>
+        <div class="c-role">BESS safety, COMAH, hazardous substances</div>
+      </div>
+      <div class="consultee-chip">
+        <div class="c-name">DPEA (Planning &amp; Environmental Appeals Division)</div>
+        <div class="c-role">Handles Public Local Inquiry if LPA objects to S.36</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-top:24px;">
+    <p style="font-size:12.5px; color:var(--muted); line-height:1.7;"><strong style="color:var(--text);">★ Mandatory statutory consultees</strong> are those required to be consulted under legislation. Non-mandatory consultees should still be engaged where their interests are relevant. For NSIP applications in England, statutory consultees include any person specified in the Infrastructure Planning (Environmental Impact Assessment) Regulations 2017. Always check up-to-date LPA/ECU consultation requirements as these are updated by secondary legislation.</p>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>This reference guide reflects the legislative and policy position as of May 2026. Planning law is subject to frequent amendment — always verify current legislation and policy with official sources including <strong>legislation.gov.uk</strong>, <strong>gov.uk/planning</strong>, and <strong>gov.scot/energy</strong>. This guide does not constitute legal advice.</p>
+  <p style="margin-top:8px;">Key source instruments: TCPA 1990 · Planning Act 2008 · Electricity Act 1989 · NPPF Dec 2024 · NPS EN-1/EN-3 2025 · NPF4 2023 · T&amp;CP (EIA) Regs 2017 · Environment Act 2021 · Conservation of Habitats &amp; Species Regs 2017</p>
+</footer>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
